@@ -1,0 +1,28 @@
+{
+  "name": "multigames",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build --outDir dist/site --emptyOutDir",
+    "prestart": "npm run build",
+    "start": "node dist/server/main.js",
+    "pretest": "npm run build",
+    "test": "node --test \"test/*.test.mjs\"",
+    "preprobe": "npm run build",
+    "probe": "node scripts/probe.mjs",
+    "prestart:public": "npm run build",
+    "start:public": "node scripts/public-trial.mjs",
+    "trial:public": "npm run start:public --"
+  },
+  "dependencies": { "react": "19.2.6", "react-dom": "19.2.6", "ws": "8.22.0" },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@types/ws": "8.18.2",
+    "typescript": "5.9.3",
+    "vite": "8.3.4"
+  }
+}
