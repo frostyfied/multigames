@@ -1,6 +1,6 @@
 # Multigames
 
-Play **Signal Deck** with 2–6 friends in a private browser party. Match the color or symbol of the top card and empty your hand to win a round. The host can choose a target of one, two or three round wins. A party has space for eight people including spectators.
+Play **Route Crew** (2–4 players) or **Signal Deck** (2–6 players) in a private browser party. A party has space for eight people including spectators, and the same invite works across games.
 
 ## Start on this computer
 
@@ -11,14 +11,26 @@ npm ci
 npm start
 ```
 
-Open the [local game](http://127.0.0.1:4173). Choose a guest name or leave it blank, select **Create party**, then **Copy invite**. A friend can also open the same site, choose **Join** and enter the eight-character code. To test with two seats on the same computer, use a different browser profile or a private window. Tabs in the same profile share a seat and the newest tab takes control.
+Open the [local game](http://127.0.0.1:4173). Choose a game, enter a guest name or leave it blank, select **Create party**, then **Copy invite**. A friend can also open the same site, choose **Join** and enter the eight-character code. To test with two seats on the same computer, use a different browser profile or a private window. Tabs in the same profile share a seat and the newest tab takes control.
 
-### Play a match
+### The party lobby
 
-1. The host chooses the target. Everyone taking a seat selects **Ready up**, including the host. Changing a seat or the target clears readiness. The host selects **Start match**.
-2. On your turn, select one matching card from your hand. If you have no match, select the draw pile. A draw ends the turn. A turn passes after 45 seconds. Each browser receives only its own private hand and the public table. Guests joining during play watch until the next lobby.
-3. A refresh or short disconnect restores your seat and current hand in the same browser. The server reserves your seat and host controls for 90 seconds after it detects a disconnect. Play continues during this interval. Selecting **Leave party** releases your seat immediately. After a departure, the match continues with the remaining players, or awards the last player a forfeit win. The party transfers the host controls if needed.
-4. At results, the host selects **Rematch in this party**. Players can switch between playing and watching, ready up again and start a new match using the same invite. Rooms and results are held in memory for this phase and clear when the server stops.
+The host chooses a game and its settings. Each seated player selects **Ready up**, then the host selects **Start match**. A change to the game, settings or seated roster clears readiness. Switching to a smaller game keeps seats in party join order and moves overflow players to the spectator list. Each game retains its own lobby settings while the party exists.
+
+Guests joining during play spectate. A refresh or short disconnect restores the seat and current view in the same browser. The server reserves a disconnected seat and its host controls for 90 seconds while turns continue. **Leave party** releases the seat immediately. From results, **Rematch in this party** reopens the lobby to play again or switch games. Rooms and results clear when the server stops.
+
+### Route Crew
+
+Two to four players operate one freight train. Each shift starts with a shuffled, face-up list of delivery stations. The default is two deliveries on Canal Ward with 18 shared turns and a supply of eight Rail, three Bridge and two Wild cards. The host can change the board, supplies, turn budget and delivery goal. [Open Route Crew locally](http://127.0.0.1:4173/?game=route-crew)
+
+1. On your turn, select a work card and a highlighted square. Rail builds on land, Bridge crosses water and Wild covers either. Extend the line connected to the freight yard by one orthogonal tile. Stations already have platforms, and rocks block construction.
+2. Select **Drive** and a highlighted square to move the train up to three connected tiles. Finish the move at the next named station to deliver. The crew can build ahead or drive part of the way between construction turns.
+3. A build, drive, pass or 60-second timeout spends one shared turn. The crew wins together on the last delivery. The shift ends in defeat if the turns expire or the remaining cards cannot extend a line to an unconnected stop. Once all stops are connected, the crew can finish driving with an empty inventory.
+4. Spectators see the train, work cards and manifest. After a departure, two or more remaining crew can finish the shift. Falling below two closes the shift with no winners.
+
+### Signal Deck
+
+Match the color or symbol of the top discard. The first player to empty their hand wins the round. The host chooses a target of one, two or three round wins. Draw one card when no card matches, ending your turn. A turn passes after 45 seconds. Each player receives only their private hand and the public table. The last remaining player wins by forfeit.
 
 ## Invite friends over the internet behind CGNAT
 
@@ -66,7 +78,7 @@ npm run probe -- --url http://192.168.1.42:4173 --label lan --seconds 30 --out t
 npm run probe -- --ipc --seconds 30 --out trial-reports/local-ipc.json
 ```
 
-On a host with loopback TCP access, setting `MULTIGAMES_TEST_TRANSPORT=tcp` runs the network integration suite over TCP. The suite plays two complete Signal Deck matches in one party, observes them from a spectator seat, checks a refreshed player's private hand, and exercises concurrent starts, stale turns, host transfer and expiry. Separate rules tests play every supported player count and round target. The original trial checks still cover movement, private data and transport.
+On a host with loopback TCP access, setting `MULTIGAMES_TEST_TRANSPORT=tcp` runs the integration suite over TCP. The suite plays both games with independent sessions, switches games under the same invite, reconnects a player, observes games from a spectator seat and exercises stale turns, host transfer and expiry. Route Crew rules tests complete every three-stop order on both boards using the lean kit and the shortest shift. Signal Deck tests cover all supported player counts and round targets.
 
 For a field check, have two people on separate networks finish and rematch from the same invite. Refresh one player's browser mid-match and verify their name, hand and turn. Open a third browser during play and confirm it can see hand counts while the card faces remain private.
 
@@ -78,4 +90,6 @@ For a field check, have two people on separate networks finish and rematch from 
 | `src/server/party.ts`, `src/shared/party.ts` | Party membership, host, lobby readiness, match lifecycle, results and per-viewer delivery |
 | `src/server/game.ts` | Game metadata, settings validation, legal commands, deadlines, outcomes and viewer projections |
 | `src/games/signal-deck/` | Deck and turn rules, default settings, private hand projection, cards and table UI |
+| `src/games/route-crew/` | Authored maps, route connectivity, shared work cards, delivery rules and board UI |
+| `src/server/catalog.ts`, `src/web/catalog.ts` | Register a game's authoritative rules and browser presentation at their respective entry points |
 | `src/web/party-ui.tsx`, `src/web/play.tsx` | Shared party screens and browser entry |

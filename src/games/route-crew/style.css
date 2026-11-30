@@ -1,0 +1,133 @@
+.route-cover, .dispatch-desk {
+  --rail-ink: #274a50;
+  --track: #50656a;
+  --track-bed: #ece6cf;
+  --water: #b8d7db;
+  --land: #f2ecd5;
+  --amber: #f5b454;
+}
+.route-cover {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(230px, 28vw, 320px);
+  background-color: #244c54;
+  background-image: linear-gradient(#e4edcb10 1px, transparent 1px), linear-gradient(90deg, #e4edcb10 1px, transparent 1px);
+  background-size: 26px 26px;
+  border-bottom: 1px solid var(--ink);
+}
+.cover-grid {
+  width: min(56%, 245px);
+  margin-right: 17%;
+  transform: rotate(-9deg);
+  border: 6px solid #f6edce;
+  border-radius: 3px;
+  box-shadow: 4px 7px 0 #162e346b;
+}
+.waybill {
+  position: absolute;
+  inset: auto 10% 16% auto;
+  display: grid;
+  gap: 6px;
+  min-width: 130px;
+  padding: 12px 18px;
+  border: 1px solid #3d493a;
+  border-left: 6px solid #cd7d35;
+  background: #fff4d4;
+  color: #2e4244;
+  transform: rotate(5deg);
+  box-shadow: 2px 4px 0 #162e3450;
+}
+.waybill .ticket-line { border-bottom: 1px dashed #a09d84; padding-bottom: 5px; font: 600 .7rem/1.3 Consolas, monospace; text-transform: uppercase; }
+.waybill strong { font-size: 1.3rem; letter-spacing: -.04em; }
+.waybill span:last-child { font-size: .72rem; }
+.route-settings .setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.setup-grid label { display: grid; gap: 5px; font-weight: 600; font-size: .85rem; }
+.setup-grid select { color: var(--ink); background: var(--paper); border: 1px solid #a8b0a2; border-radius: 6px; padding: 8px; min-height: 42px; font: inherit; width: 100%; }
+.setup-grid select:disabled { opacity: 1; background-color: #f1f1e7; }
+.setup-grid select:focus-visible { outline: 3px solid #9864ce; outline-offset: 2px; }
+.kit-detail { margin-top: 9px; font-size: .84rem; }
+.dispatch-desk { padding: clamp(12px, 3vw, 24px); background-color: #e4e9df; border-block: 1px solid #b4c2b7; }
+.dispatch-title, .dispatch-log, .work-card strong, .board-key, .board-key span, .manifest li { display: flex; align-items: center; }
+.dispatch-title, .dispatch-log { justify-content: space-between; gap: 8px; }
+.dispatch-title { flex-wrap: wrap; }
+.dispatch-title > strong { font-weight: 750; font-size: 1.12rem; color: #203e41; }
+.dispatch-title > span { font-size: .84rem; }
+.work-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0 9px; }
+.work-card {
+  display: grid; gap: 2px; align-content: center;
+  min-height: 47px; border: 1px solid #87988a; border-radius: 6px; color: #263f3d;
+  background: #f9f6e9; padding: 5px 8px; text-align: left; box-shadow: 0 2px 0 #8b9b8c;
+}
+.work-card strong { gap: 3px; justify-content: space-between; font-size: .88rem; }
+.work-card strong span { font: 650 .82rem/1 "IBM Plex Mono", Consolas, monospace; }
+.work-card small { font-size: .7rem; }
+.work-card:enabled[aria-pressed=true] { color: #fffbed; border-color: #26454a; background: #315b5d; box-shadow: 0 2px 0 #192f32; }
+.work-card:disabled { box-shadow: none; color: #4e5951; background: #eeefe3; }
+.desk-hint { margin: 0 0 8px; color: #3e5149; font-size: .83rem; }
+.rail-grid { border: 1px solid #677c74; border-radius: 4px; overflow: hidden; background: #677c74; }
+.rail-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; }
+.rail-row + .rail-row { margin-top: 1px; }
+.route-cell {
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  min-width: 0; height: clamp(45px, 6.5vw, 71px); border: 0; margin: 0; padding: 0;
+  border-radius: 0; background: var(--land); color: var(--rail-ink);
+}
+.cover-grid .route-cell { height: auto; aspect-ratio: 1.15; }
+.terrain-water { background: var(--water); }
+.terrain-rock { background: #c7c8b6; }
+.water-mark, .rock-mark { font-family: "Segoe UI Symbol", sans-serif; font-size: 1.2rem; line-height: 1; color: #385f68; }
+.rock-mark { font-size: .95rem; color: #636957; }
+.cell-coordinate { position: absolute; top: 4px; left: 4px; z-index: 2; font: 600 .66rem/1.1 Consolas, monospace; color: #495b4f; }
+.route-cell.available { outline: 2px dashed #606a2c; outline-offset: -4px; }
+.route-cell.available:hover, .route-cell.available:focus-visible { z-index: 3; outline: 3px solid #693a80; outline-offset: -3px; background: #f2dd9f; }
+.route-cell.terrain-water.available:hover { background: #99cbd5; }
+.rail-link { position: absolute; z-index: -1; border: solid var(--track); background: var(--track-bed); }
+.rail-link.east, .rail-link.west { width: calc(50% + 1px); height: 7px; top: calc(50% - 3.5px); border-width: 2px 0; }
+.rail-link.east { right: -1px; }
+.rail-link.west { left: -1px; }
+.rail-link.north, .rail-link.south { height: calc(50% + 1px); width: 7px; left: calc(50% - 3.5px); border-width: 0 2px; }
+.rail-link.north { top: -1px; }
+.rail-link.south { bottom: -1px; }
+.track-pin { width: 9px; height: 9px; border-radius: 50%; background: var(--track); border: 2px solid var(--track-bed); }
+.station-marker { display: grid; place-items: center; z-index: 1; width: 24px; aspect-ratio: 1; border-radius: 100%; background: #fffbee; border: 2px solid #2a4c50; font: 750 .86rem/1 Consolas, monospace; }
+.station-marker.yard { border-radius: 4px; color: white; background: #2b5251; }
+.delivery-target .station-marker { outline: 2px solid #8a5520; outline-offset: 2px; background: #ffe2a4; }
+.train-marker {
+  position: absolute; z-index: 2; left: calc(50% + 3px); top: calc(50% + 2px);
+  display: grid; place-items: center; width: 19px; height: 15px;
+  border: 1px solid #493a23; border-radius: 5px 7px 3px 3px; background: var(--amber);
+}
+.train-marker i { width: 8px; height: 4px; border-left: 3px solid #423e2b; border-right: 3px solid #423e2b; }
+.train-marker::after { content: ""; position: absolute; bottom: -3px; left: 2px; width: 4px; height: 4px; border-radius: 50%; background: #293c3a; box-shadow: 9px 0 #293c3a; }
+.board-key { flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; color: #394e42; font-size: .75rem; }
+.board-key span { gap: 5px; }
+.board-key i { display: inline-grid; place-items: center; font-style: normal; width: 13px; height: 12px; }
+.key-train { background: var(--amber); border: 1px solid #493a23; border-radius: 4px 5px 2px 2px; }
+.key-target { border-radius: 50%; background: #ffe2a4; border: 2px double #805327; }
+.key-water { background: var(--water); }
+.key-rock { color: #626954; }
+.dispatch-log, .manifest { padding: 12px clamp(14px, 3vw, 24px); }
+.dispatch-log { min-height: 45px; border-bottom: 1px solid var(--line); font-size: .86rem; gap: 12px; }
+.dispatch-log .text-button { white-space: nowrap; }
+.manifest ol { list-style: none; padding: 0; margin: 8px 0 4px; }
+.manifest li { padding: 6px 0; gap: 9px; font-size: .86rem; }
+.stop-code { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #75918b; font: 650 .75rem/1 Consolas, monospace; }
+.manifest li[aria-current] .stop-code { background: #ffe2a4; border-color: #8a5520; }
+.manifest li > span:last-child { margin-left: auto; color: var(--muted); font-size: .78rem; }
+@media (max-width: 660px) {
+  .route-cover { height: 177px; }
+  .cover-grid { width: min(43%, 165px); }
+  .waybill { padding: 8px 12px; min-width: 105px; inset: auto 12% 12% auto; }
+  .waybill strong { font-size: 1rem; }
+  .cover-grid .station-marker { width: 17px; font-size: .65rem; }
+}
+@media (max-width: 395px) {
+  .work-card { padding: 4px; }
+  .work-card strong { font-size: .8rem; }
+  .work-card small { font-size: .61rem; }
+  .board-key { gap: 7px; }
+  .route-settings .setup-grid { gap: 8px; }
+}

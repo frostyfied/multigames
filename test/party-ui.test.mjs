@@ -20,14 +20,15 @@ function disabledButton(markup, label) {
   return tag[1].includes('disabled');
 }
 
-test('invite opens Join with the code filled in, and public landing and rules name the default game', () => {
+test('invites open the joining form and the create screen can preview the selected game', () => {
   const invite = html(h(Landing, { invite: 'TEST2345', enter: noop, disabled: false }, h(GameIntro)));
   assert.match(invite, /value="TEST2345"/);
   assert.match(invite, /Join as spectator/);
-  assert.match(invite, /<h1>Signal Deck<\/h1>/);
+  assert.doesNotMatch(invite, /<h1>Signal Deck<\/h1>/);
   assert.match(html(h(SignalRules)), /45 seconds/);
   const landing = html(h(Landing, { invite: '', enter: noop, disabled: false }, h(GameIntro)));
   assert.match(landing, /Create party/);
+  assert.match(landing, /<h1>Signal Deck<\/h1>/);
   assert.doesNotMatch(landing, /8-character code/);
 });
 

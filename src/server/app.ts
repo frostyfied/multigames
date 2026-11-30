@@ -4,7 +4,6 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
-import { signalDeck } from '../games/signal-deck/rules.js';
 import { displayName } from '../shared/party.js';
 import { isRecord } from '../shared/value.js';
 import { RECONNECT_GRACE_MS, isRoomCode, partyPaths, trialPaths } from '../shared/session.js';
@@ -38,7 +37,7 @@ class Channel implements Peer {
     if (!replaceable || ws.bufferedAmount < 32 * 1024) ws.send(JSON.stringify(message));
   }
 }
-interface Space { paths: RoomPaths; cookie: string; make: (code: string) => Activity; rooms: Map<string, Activity> }
+interface Space { paths: RoomPaths; cookie: string; make: (code: string, gameId?: string) => Activity; rooms: Map<string, Activity> }
 interface Session {
   token: string; space: Space; room: Activity; peer: Channel; expiresAt: number; timer?: NodeJS.Timeout;
 }
@@ -71,6 +70,10 @@ async function readAdmission(req: IncomingMessage): Promise<Admission> {
   try { body = JSON.parse(Buffer.concat(parts).toString()); } catch { throw new AdmissionError('Invalid JSON.', 400); }
   if (!isRecord(body)) throw new AdmissionError('Expected guest details.', 400);
   const options: Admission = {};
+  if (body.gameId !== undefined) {
+    if (typeof body.gameId !== 'string') throw new AdmissionError('Choose a game from the catalog.', 400);
+    options.gameId = body.gameId;
+  }
   if (body.name !== undefined && body.name !== '') {
     const name = displayName(body.name);
     if (!name) throw new AdmissionError('Enter a name of up to 24 characters.', 400);
@@ -97,7 +100,7 @@ export async function startServer(options: Options = {}) {
   }
   for (const value of options.origins ?? []) allowOrigin(value);
   const trial: Space = { paths: trialPaths, cookie: 'mg_trial', rooms: new Map(), make: code => new TrialActivity(code, graceMs) };
-  const parties: Space = { paths: partyPaths, cookie: 'mg_party', rooms: new Map(), make: code => new PartyRoom(code, signalDeck) };
+  const parties: Space = { paths: partyPaths, cookie: 'mg_party', rooms: new Map(), make: (code, gameId) => new PartyRoom(code, gameId) };
   const spaces = [trial, parties];
   const sessions = new Map<string, Session>();
   const admissions = new Map<string, { count: number; until: number }>();
@@ -181,6 +184,7 @@ export async function startServer(options: Options = {}) {
     const hasBody = req.headers['transfer-encoding'] || Number(req.headers['content-length'] ?? 0);
     if (hasBody && (space === trial || leave)) return json(res, 413, { error: 'This action takes an empty body.' });
     const details = hasBody ? await readAdmission(req) : {};
+    if (!create && details.gameId !== undefined) return json(res, 400, { error: 'The host chooses the game in the lobby.' });
     const existing = sessionFor(req, space);
     if (leave) {
       if (existing) release(existing);
@@ -197,7 +201,7 @@ export async function startServer(options: Options = {}) {
       if (trial.rooms.size + parties.rooms.size >= (options.maxRooms ?? 64)) return json(res, 503, { error: 'All rooms are in use.' });
       let key = newCode();
       while (space.rooms.has(key)) key = newCode();
-      room = space.make(key);
+      room = space.make(key, details.gameId);
     }
     if (!room) return json(res, 404, { error: 'Room not found or expired.' });
     const peer = new Channel();

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import type { GameInfo } from '../shared/match.js';
 import { PARTY } from '../shared/party.js';
 import type { MemberView, PartyAction, PartyView, Role } from '../shared/party.js';
 import { isRoomCode } from '../shared/session.js';
@@ -7,6 +8,16 @@ import { isRoomCode } from '../shared/session.js';
 type Party = PartyView<unknown, unknown>;
 export type Admission = { code?: string; name: string; role: Role };
 type Send = (action: PartyAction) => void;
+
+export function GamePicker({ games, value, disabled, seated = 0, change }: {
+  games: GameInfo[]; value: string; disabled: boolean; seated?: number; change: (id: string) => void;
+}) {
+  const smaller = games.filter(game => game.id !== value && seated > game.maxPlayers);
+  return <fieldset className="game-picker"><legend>Choose a game</legend><div className="game-choices">
+    {games.map(game => <button key={game.id} type="button" aria-pressed={game.id === value} disabled={disabled}
+      onClick={() => { if (game.id !== value) change(game.id); }}>{game.title}</button>)}
+  </div>{smaller.map(game => <p key={game.id} className="hint">{game.title} seats the first {game.maxPlayers} seated members. The others will spectate.</p>)}</fieldset>;
+}
 
 export function Header() {
   return <header className="masthead"><div className="mast-inner"><a className="brand" href="/" aria-label="Multigames home">
@@ -29,9 +40,9 @@ export function Landing({ invite, disabled, enter, children }: {
     setInvalid('');
     enter({ name: name.trim(), ...(mode === 'join' ? { code: normalized } : {}), role: mode === 'join' && watch ? 'spectator' : 'player' });
   }
-  return <main className="landing layout">{children}<section className="entry-panel panel" aria-labelledby="entry-title">
-    <h2 id="entry-title">{invite ? 'Party invitation' : 'Private party'}</h2>
-    <p className="hint">{invite ? 'Choose a name to join your friends.' : 'Start a room for your group or join with an invite code.'}</p>
+  return <main className={'landing layout' + (mode === 'join' ? ' joining' : '')}>{mode === 'create' && children}<section className="entry-panel panel" aria-labelledby="entry-title">
+    <h2 id="entry-title">{mode === 'join' ? 'Join a party' : 'Private party'}</h2>
+    <p className="hint">{mode === 'join' ? 'Enter your friend’s code to open their current game.' : 'Start a room for your group or join with an invite code.'}</p>
     <div className="mode-switch" role="group" aria-label="Party access">{(['create', 'join'] as const).map(m =>
       <button type="button" key={m} aria-pressed={mode === m} onClick={() => { setMode(m); setInvalid(''); }}>{m === 'create' ? 'Create' : 'Join'}</button>)}</div>
     <form onSubmit={submit}>
@@ -119,14 +130,19 @@ export function Roster({ party, details }: { party: Party; details?: Map<string,
 export function Results({ party, disabled, send, scoreLabel }: { party: Party; disabled: boolean; send: Send; scoreLabel: string }) {
   const result = party.result!;
   const winners = result.standings.filter(p => result.winners.includes(p.id)).map(p => p.name);
-  const title = result.reason === 'cancelled' ? 'Match cancelled' : winners.join(' & ') + (winners.length === 1 ? ' wins' : ' win');
-  const standings = [...result.standings].sort((a, b) => Number(result.winners.includes(b.id)) - Number(result.winners.includes(a.id)) || b.score - a.score);
+  let title = winners.join(' & ') + (winners.length === 1 ? ' wins' : ' win');
+  if (result.team) title = winners.length ? 'Team victory' : 'Team defeat';
+  if (result.reason === 'cancelled') title = 'Match cancelled';
+  const standings = result.team ? result.standings : [...result.standings].sort((a, b) =>
+    Number(result.winners.includes(b.id)) - Number(result.winners.includes(a.id)) || b.score - a.score);
   return <section className="panel results"><div className="game-meta"><span>{party.game.title}</span><span>Results</span></div>
     <h1>{title}</h1>
-    {result.reason === 'forfeit' && <p className="hint">The last remaining player won by forfeit.</p>}
+    {result.team && <div className="team-result"><strong>{result.team.objective} · {result.team.completed}/{result.team.target}</strong><p>{result.team.detail}</p></div>}
+    {!result.team && result.reason === 'forfeit' && <p className="hint">The last remaining player won by forfeit.</p>}
     <table><caption className="sr-only">Match standings</caption><thead><tr><th>Player</th><th>{scoreLabel}</th></tr></thead>
       <tbody>{standings.map(p => <tr key={p.id}><th scope="row">{p.name}{p.forfeited && <small> · Left match</small>}</th><td>{p.score}</td></tr>)}</tbody></table>
-    {party.you === party.host ? <button className="button primary" disabled={disabled} onClick={() => send({ action: 'rematch', matchId: result.matchId })}>Rematch in this party</button>
+    {party.you === party.host ? <><button className="button primary" disabled={disabled} onClick={() => send({ action: 'rematch', matchId: result.matchId })}>Rematch in this party</button>
+      <p className="hint result-hint">Reopen the lobby to play again or switch games.</p></>
       : <p className="hint">Waiting for the host to reopen the lobby.</p>}
   </section>;
 }

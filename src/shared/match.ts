@@ -4,6 +4,7 @@ export interface Outcome {
   reason: 'completed' | 'forfeit' | 'cancelled';
   winners: string[];
   standings: Standing[];
+  team?: { objective: string; completed: number; target: number; detail: string };
 }
 export interface GameInfo {
   id: string;

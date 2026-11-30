@@ -5,7 +5,7 @@ export interface Peer {
   readonly online: boolean;
   send(message: object, replaceable?: boolean): void;
 }
-export interface Admission { name?: string; role?: Role }
+export interface Admission { name?: string; role?: Role; gameId?: string }
 export class AdmissionError extends Error {
   constructor(message: string, readonly status = 409) { super(message); }
 }

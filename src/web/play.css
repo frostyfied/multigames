@@ -87,7 +87,18 @@ h3 { font-size: 1.16rem; }
 .banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; padding: 10px 14px; border: 1px solid #d6ac65; background: #fff0d1; border-radius: 8px; }
 .banner button { color: var(--ink); background: none; border: 0; min-height: 36px; }
 .inline-error { color: #973c2f; font-size: .85rem; }
-.landing-rules { margin-top: 20px; }
+.landing.joining { display: block; max-width: 430px; margin: 0 auto; }
+.game-browser { display: grid; gap: 12px; min-width: 0; }
+.game-picker { padding: 0; margin: 0; border: 0; min-width: 0; }
+.game-picker legend { font-size: .85rem; font-weight: 700; padding: 0; margin-bottom: 6px; }
+.game-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.game-choices button { border-radius: 6px; border: 1px solid #a6b0a3; min-height: 42px; padding: 7px 14px; font-size: .9rem; font-weight: 650; background: var(--paper); color: var(--ink); }
+.game-choices button[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.game-choices button:disabled { cursor: default; }
+.game-picker .hint, .result-hint { font-size: .85rem; margin-top: 8px; }
+.lobby .game-picker { margin: 18px 0; }
+.team-result { border-left: 3px solid #608578; padding: 3px 12px; }
+.team-result p { color: var(--muted); line-height: 1.45; margin-top: 3px; }
 .rules, .waiting { padding: 16px 20px; }
 .rules summary { font-weight: 650; cursor: pointer; line-height: 1.5; }
 .rules[open] summary { margin-bottom: 10px; }

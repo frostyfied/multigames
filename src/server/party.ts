@@ -5,8 +5,10 @@ import { isRecord } from '../shared/value.js';
 import type { MatchResult, MemberView, PartyView, Receipt, Role } from '../shared/party.js';
 import { AdmissionError } from './activity.js';
 import type { Activity, Admission, Peer } from './activity.js';
+import { defaultGame, gameCatalog } from './catalog.js';
+import type { GameSetup, RegisteredGame } from './catalog.js';
 import { RuleError } from './game.js';
-import type { GameDefinition, GameMatch } from './game.js';
+import type { GameMatch } from './game.js';
 
 interface Member {
   peer: Peer;
@@ -15,20 +17,25 @@ interface Member {
   ready: boolean;
   receipts: Map<string, Receipt>;
 }
-interface Run<V> { id: string; engine: GameMatch<V> }
+interface Run { id: string; engine: GameMatch<unknown> }
 
-export class PartyRoom<S, V> implements Activity {
+export class PartyRoom implements Activity {
   private readonly members = new Map<string, Member>();
   private host = '';
   private namesIssued = 0;
   private setupRevision = 0;
-  private settings: S;
-  private run: Run<V> | null = null;
+  private game: RegisteredGame;
+  private setup: GameSetup;
+  private readonly savedSetups = new Map<string, GameSetup>();
+  private run: Run | null = null;
   private result: MatchResult | null = null;
   private timer?: NodeJS.Timeout;
 
-  constructor(readonly code: string, private readonly game: GameDefinition<S, V>) {
-    this.settings = { ...game.defaults };
+  constructor(readonly code: string, gameId: string = defaultGame.info.id) {
+    const game = gameCatalog.get(gameId);
+    if (!game) throw new AdmissionError('Choose a game from the catalog.', 400);
+    this.game = game;
+    this.setup = game.configure(game.defaults);
   }
   get size() { return this.members.size; }
   private players() { return [...this.members.values()].filter(m => m.role === 'player'); }
@@ -82,9 +89,9 @@ export class PartyRoom<S, V> implements Activity {
     for (const { peer } of this.members.values()) {
       if (!peer.online) continue;
       const run = this.run;
-      const snapshot: PartyView<S, V> = {
+      const snapshot: PartyView<object, unknown> = {
         type: 'party', version: PARTY.version, room: this.code, you: peer.id, host: this.host,
-        members, setupRevision: this.setupRevision, game: this.game.info, settings: this.settings,
+        members, setupRevision: this.setupRevision, game: this.game.info, settings: this.setup.settings,
         phase: run ? 'playing' : this.result ? 'results' : 'lobby', result: this.result, serverTime: now,
         match: run ? { id: run.id, revision: run.engine.revision, deadline: run.engine.deadline,
           view: run.engine.view(peer.id) } : null,
@@ -139,6 +146,19 @@ export class PartyRoom<S, V> implements Activity {
     }
     if (!this.inLobby || command.setup !== this.setupRevision) throw new RuleError('The lobby has changed. Check the current setup.');
     switch (action) {
+      case 'select-game': {
+        this.requireHost(member);
+        const next = typeof command.gameId === 'string' && gameCatalog.get(command.gameId);
+        if (!next) throw new RuleError('Choose a game from the catalog.');
+        if (next === this.game) return;
+        const nextSetup = this.savedSetups.get(next.info.id) ?? next.configure(next.defaults);
+        this.savedSetups.set(this.game.info.id, this.setup);
+        this.game = next;
+        this.setup = nextSetup;
+        for (const extra of this.players().slice(next.info.maxPlayers)) extra.role = 'spectator';
+        this.resetReady();
+        return;
+      }
       case 'ready':
         if (member.role !== 'player' || typeof command.ready !== 'boolean') throw new RuleError('Take a seat to ready up.');
         member.ready = command.ready;
@@ -154,20 +174,21 @@ export class PartyRoom<S, V> implements Activity {
       }
       case 'settings': {
         this.requireHost(member);
-        const settings = this.game.validateSettings(command.settings);
-        if (isDeepStrictEqual(settings, this.settings)) return;
-        this.settings = settings;
+        const next = this.game.configure(command.settings);
+        if (isDeepStrictEqual(next.settings, this.setup.settings)) return;
+        this.setup = next;
         this.resetReady();
         return;
       }
       case 'start': {
         this.requireHost(member);
         const players = this.players();
-        if (players.length < this.game.info.minPlayers || !players.every(m => m.ready && m.peer.online)) {
+        if (players.length < this.game.info.minPlayers || players.length > this.game.info.maxPlayers ||
+            !players.every(m => m.ready && m.peer.online)) {
           throw new RuleError('Every seated player must be connected and ready.');
         }
         const roster = players.map(m => ({ id: m.peer.id, name: m.name }));
-        this.run = { id: randomUUID(), engine: this.game.start(roster, { ...this.settings }, now) };
+        this.run = { id: randomUUID(), engine: this.setup.start(roster, now) };
         this.syncMatch(now);
         return;
       }

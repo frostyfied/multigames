@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { GameDefinition, GameMatch } from '../../server/game.js';
 import { RuleError } from '../../server/game.js';
+import { shuffle } from '../../server/shuffle.js';
 import type { Outcome, Player } from '../../shared/match.js';
 import { isRecord } from '../../shared/value.js';
 import { COLORS, GLYPHS, ROUND_TARGETS, SIGNAL_DECK, SIGNAL_RULES, matches } from './shared.js';
@@ -36,20 +37,13 @@ export class SignalMatch implements GameMatch<SignalView> {
     this.deal(now);
   }
 
-  private shuffle(cards: HeldCard[]) {
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = this.pick(i + 1);
-      [cards[i], cards[j]] = [cards[j], cards[i]];
-    }
-  }
-
   private deal(now: number) {
     this.round++;
     const deck: HeldCard[] = [];
     for (const color of COLORS) for (const glyph of GLYPHS) {
       for (let i = 0; i < SIGNAL_RULES.copies; i++) deck.push({ id: randomUUID(), color, glyph });
     }
-    this.shuffle(deck);
+    shuffle(deck, this.pick);
     for (const p of this.players) p.hand = p.forfeited ? [] : deck.splice(-SIGNAL_RULES.handSize);
     this.discards = [deck.pop()!];
     this.drawPile = deck;
@@ -85,7 +79,7 @@ export class SignalMatch implements GameMatch<SignalView> {
       const top = this.discards.pop()!;
       this.drawPile = this.discards;
       this.discards = [top];
-      this.shuffle(this.drawPile);
+      shuffle(this.drawPile, this.pick);
     }
     return this.drawPile.pop();
   }
@@ -141,7 +135,7 @@ export class SignalMatch implements GameMatch<SignalView> {
     p.forfeited = true;
     this.drawPile.push(...p.hand);
     p.hand = [];
-    this.shuffle(this.drawPile);
+    shuffle(this.drawPile, this.pick);
     this.blockedTurns = 0;
     this.revision++;
     this.lastEvent = p.name + ' left the match.';

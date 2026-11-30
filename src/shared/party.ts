@@ -1,6 +1,6 @@
 import type { GameInfo, Outcome, Player } from './match.js';
 
-export const PARTY = { capacity: 8, maxName: 24, version: 1 } as const;
+export const PARTY = { capacity: 8, maxName: 24, version: 2 } as const;
 export type Role = 'player' | 'spectator';
 export interface MemberView extends Player { role: Role; online: boolean; ready: boolean }
 export interface MatchResult extends Outcome { matchId: string; gameId: string; rulesVersion: number }
@@ -21,6 +21,7 @@ export interface PartyView<Settings, GameView> {
 }
 
 export type PartyAction =
+  | { action: 'select-game'; setup: number; gameId: string }
   | { action: 'ready'; setup: number; ready: boolean }
   | { action: 'role'; setup: number; role: Role }
   | { action: 'settings'; setup: number; settings: unknown }

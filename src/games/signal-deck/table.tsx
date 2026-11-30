@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { TurnClock } from '../../web/turn-clock.js';
 import { RECONNECT_GRACE_MS } from '../../shared/session.js';
 import { ROUND_TARGETS, SIGNAL_DECK, SIGNAL_RULES, SYMBOLS, matches } from './shared.js';
 import type { Face, SignalMove, SignalSettings, SignalView } from './shared.js';
@@ -52,16 +52,6 @@ export function SignalSetup({ settings, canEdit, disabled, change }: {
   </fieldset>;
 }
 
-function Clock({ remaining, receivedAt }: { remaining: number; receivedAt: number }) {
-  const [now, setNow] = useState(() => performance.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(performance.now()), 250);
-    return () => window.clearInterval(timer);
-  }, []);
-  const seconds = Math.max(0, Math.ceil((remaining - Math.max(0, now - receivedAt)) / 1000));
-  return <time className="turn-clock" aria-label={seconds + ' seconds left'}>{seconds}s</time>;
-}
-
 export function SignalTable({ game, viewerId, settings, remainingMs, receivedAt, disabled, move }: {
   game: SignalView; viewerId: string; settings: SignalSettings; remainingMs: number; receivedAt: number;
   disabled: boolean; move: (input: SignalMove) => void;
@@ -73,7 +63,7 @@ export function SignalTable({ game, viewerId, settings, remainingMs, receivedAt,
   const hand = game.hand;
   return <section className="game-table" aria-label="Signal Deck table">
     <div className="table-heading"><div><div className="game-meta"><span>Round {game.round}</span><span>First to {settings.targetWins}</span></div><h1>Signal Deck</h1></div>
-      <Clock remaining={remainingMs} receivedAt={receivedAt} /></div>
+      <TurnClock remaining={remainingMs} receivedAt={receivedAt} /></div>
     <div className="felt">
       <div className="turn-title" aria-live="polite">{mine ? 'Your turn' : current.name + '’s turn'}</div>
       <div className="piles">
