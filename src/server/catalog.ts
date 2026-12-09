@@ -1,3 +1,4 @@
+import { knockoutFoundry } from '../games/knockout-foundry/rules.js';
 import { routeCrew } from '../games/route-crew/rules.js';
 import { signalDeck } from '../games/signal-deck/rules.js';
 import type { GameInfo, Player } from '../shared/match.js';
@@ -24,4 +25,4 @@ function register<S extends object, V>(game: GameDefinition<S, V>): RegisteredGa
 }
 
 export const defaultGame = register(signalDeck);
-export const gameCatalog = new Map([defaultGame, register(routeCrew)].map(game => [game.info.id, game]));
+export const gameCatalog = new Map([defaultGame, register(routeCrew), register(knockoutFoundry)].map(game => [game.info.id, game]));

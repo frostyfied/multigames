@@ -1,6 +1,6 @@
 # Multigames
 
-Play **Route Crew** (2–4 players) or **Signal Deck** (2–6 players) in a private browser party. A party has space for eight people including spectators, and the same invite works across games.
+Play **Knockout Foundry** (2–6 players), **Route Crew** (2–4 players) or **Signal Deck** (2–6 players) in a private browser party. A party has space for eight people including spectators, and the same invite works across games.
 
 ## Start on this computer
 
@@ -18,6 +18,19 @@ Open the [local game](http://127.0.0.1:4173). Choose a game, enter a guest name 
 The host chooses a game and its settings. Each seated player selects **Ready up**, then the host selects **Start match**. A change to the game, settings or seated roster clears readiness. Switching to a smaller game keeps seats in party join order and moves overflow players to the spectator list. Each game retains its own lobby settings while the party exists.
 
 Guests joining during play spectate. A refresh or short disconnect restores the seat and current view in the same browser. The server reserves a disconnected seat and its host controls for 90 seconds while turns continue. **Leave party** releases the seat immediately. From results, **Rematch in this party** reopens the lobby to play again or switch games. Rooms and results clear when the server stops.
+
+### Knockout Foundry
+
+Knock opponents off a platform arena with reversing conveyors and a moving overhead lift. More damage means greater knockback. The default match is first to two round wins, with two stocks per fighter and 75 seconds per round. The host can change each of those settings or switch the conveyors off. [Open Knockout Foundry locally](http://127.0.0.1:4173/?game=knockout-foundry)
+
+| Action | Keyboard |
+| --- | --- |
+| Move | A and D or the left and right arrows |
+| Jump or double jump | Space, W or the up arrow |
+| Dash or dodge a hit | K or Shift |
+| Quick strike or charged strike | Tap J or X, or hold and release |
+
+Focus the arena to use the keyboard. Touch controls appear on phones and other touch devices. A fully charged strike releases on its own. A fall costs one stock. When the clock expires, the fighter with the most stocks wins, then lower damage breaks a tie. A tied round awards no round win. Spectators see the whole arena.
 
 ### Route Crew
 
@@ -91,5 +104,6 @@ For a field check, have two people on separate networks finish and rematch from 
 | `src/server/game.ts` | Game metadata, settings validation, legal commands, deadlines, outcomes and viewer projections |
 | `src/games/signal-deck/` | Deck and turn rules, default settings, private hand projection, cards and table UI |
 | `src/games/route-crew/` | Authored maps, route connectivity, shared work cards, delivery rules and board UI |
+| `src/games/knockout-foundry/` | Arena physics, combat, round scoring, input prediction and canvas presentation |
 | `src/server/catalog.ts`, `src/web/catalog.ts` | Register a game's authoritative rules and browser presentation at their respective entry points |
 | `src/web/party-ui.tsx`, `src/web/play.tsx` | Shared party screens and browser entry |

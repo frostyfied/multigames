@@ -130,7 +130,7 @@ export function Roster({ party, details }: { party: Party; details?: Map<string,
 export function Results({ party, disabled, send, scoreLabel }: { party: Party; disabled: boolean; send: Send; scoreLabel: string }) {
   const result = party.result!;
   const winners = result.standings.filter(p => result.winners.includes(p.id)).map(p => p.name);
-  let title = winners.join(' & ') + (winners.length === 1 ? ' wins' : ' win');
+  let title = winners.length ? winners.join(' & ') + (winners.length === 1 ? ' wins' : ' win') : 'Match drawn';
   if (result.team) title = winners.length ? 'Team victory' : 'Team defeat';
   if (result.reason === 'cancelled') title = 'Match cancelled';
   const standings = result.team ? result.standings : [...result.standings].sort((a, b) =>

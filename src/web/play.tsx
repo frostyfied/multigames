@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { clientCatalog, defaultClient, gameChoices } from './catalog.js';
 import { PARTY } from '../shared/party.js';
-import type { PartyAction, PartyView, Receipt } from '../shared/party.js';
+import type { MatchInput, PartyAction, PartyView, Receipt } from '../shared/party.js';
 import { partyPaths } from '../shared/session.js';
 import { RoomConnection, roomRequest } from './connection.js';
 import { GamePicker, Header, Landing, PartyBar } from './party-ui.js';
 import type { Admission } from './party-ui.js';
 import './play.css';
 import '../games/route-crew/style.css';
+import '../games/knockout-foundry/style.css';
 
 type Party = PartyView<unknown, unknown>;
 type Message = Party | Receipt | { type: 'error'; message: string };
@@ -30,6 +31,7 @@ function App() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const connection = useRef<RoomConnection<Message> | null>(null);
+  const transmit = useCallback((message: MatchInput) => connection.current?.send(message) ?? false, []);
   const commandId = useRef('');
   useEffect(() => {
     let mounted = true;
@@ -112,7 +114,7 @@ function App() {
         <chosen.Intro /><chosen.Rules /></div></Landing>}
     {room && <main><PartyBar key={room} room={room} online={online} disabled={busy} leave={() => void leave()} />
       {!party || !state || !activeGame ? <p className="waiting" role="status">Connecting to the party…</p> :
-        <activeGame.Screen party={party} disabled={disabled} receivedAt={state.at} send={send}
+        <activeGame.Screen party={party} disabled={disabled} receivedAt={state.at} send={send} transmit={transmit}
           picker={<GamePicker games={gameChoices} value={party.game.id} disabled={disabled}
             seated={party.members.filter(m => m.role === 'player').length}
             change={gameId => send({ action: 'select-game', gameId, setup: party.setupRevision })} />} />}</main>}

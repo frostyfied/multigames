@@ -30,6 +30,7 @@ export class PartyRoom implements Activity {
   private run: Run | null = null;
   private result: MatchResult | null = null;
   private timer?: NodeJS.Timeout;
+  private ticker?: NodeJS.Timeout;
 
   constructor(readonly code: string, gameId: string = defaultGame.info.id) {
     const game = gameCatalog.get(gameId);
@@ -60,8 +61,12 @@ export class PartyRoom implements Activity {
     if (role === 'player') this.resetReady();
     this.publish(now);
   }
-  open(_peer: Peer, now: number) { this.publish(now); }
+  open(peer: Peer, now: number) {
+    this.run?.engine.realtime?.release(peer.id);
+    this.publish(now);
+  }
   disconnect(peer: Peer, now: number) {
+    this.run?.engine.realtime?.release(peer.id);
     if (this.inLobby) this.members.get(peer.id)!.ready = false;
     this.publish(now);
   }
@@ -82,7 +87,7 @@ export class PartyRoom implements Activity {
     this.publish(now);
   }
 
-  private publish(now: number) {
+  private publish(now: number, replaceable = false) {
     const members: MemberView[] = [...this.members.values()].map(m => ({
       id: m.peer.id, name: m.name, online: m.peer.online, ready: m.ready, role: m.role,
     }));
@@ -96,7 +101,7 @@ export class PartyRoom implements Activity {
         match: run ? { id: run.id, revision: run.engine.revision, deadline: run.engine.deadline,
           view: run.engine.view(peer.id) } : null,
       };
-      peer.send(snapshot);
+      peer.send(snapshot, replaceable);
     }
   }
 
@@ -107,6 +112,29 @@ export class PartyRoom implements Activity {
     if (run.engine.outcome) {
       this.result = { matchId: run.id, gameId: this.game.info.id, rulesVersion: this.game.info.rulesVersion, ...run.engine.outcome };
       this.run = null;
+      clearInterval(this.ticker);
+      this.ticker = undefined;
+      return;
+    }
+    const realtime = run.engine.realtime;
+    if (realtime) {
+      if (this.ticker) return;
+      let previous = now, accumulated = 0, steps = 0;
+      this.ticker = setInterval(() => {
+        const time = performance.now();
+        accumulated = Math.min(realtime.stepMs * 5, accumulated + time - previous);
+        previous = time;
+        let deliver = false;
+        while (accumulated >= realtime.stepMs && !run.engine.outcome) {
+          accumulated -= realtime.stepMs;
+          realtime.step(time - accumulated);
+          if (++steps % realtime.snapshotEvery === 0) deliver = true;
+        }
+        if (run.engine.outcome) {
+          this.syncMatch(time);
+          this.publish(time);
+        } else if (deliver) this.publish(time, true);
+      }, Math.max(1, Math.floor(realtime.stepMs / 2)));
       return;
     }
     this.timer = setTimeout(() => {
@@ -197,6 +225,13 @@ export class PartyRoom implements Activity {
   }
 
   receive(peer: Peer, value: unknown, now: number) {
+    if (isRecord(value) && value.type === 'input') {
+      const run = this.run;
+      if (run && value.matchId === run.id && this.members.get(peer.id)?.role === 'player') {
+        run.engine.realtime?.input(peer.id, value.input, now);
+      }
+      return;
+    }
     if (!isRecord(value) || value.type !== 'command' || typeof value.id !== 'string' ||
         !/^[a-zA-Z0-9_-]{1,80}$/.test(value.id)) {
       peer.send({ type: 'error', message: 'Invalid party command.' });
@@ -205,7 +240,7 @@ export class PartyRoom implements Activity {
     const member = this.members.get(peer.id)!;
     const cached = member.receipts.get(value.id);
     if (cached) { peer.send(cached); return; }
-    if (this.run && now >= this.run.engine.deadline) {
+    if (this.run && !this.run.engine.realtime && now >= this.run.engine.deadline) {
       this.run.engine.timeout(now);
       this.syncMatch(now);
       this.publish(now);
@@ -221,5 +256,5 @@ export class PartyRoom implements Activity {
     if (receipt.ok) this.publish(now);
     peer.send(receipt);
   }
-  dispose() { clearTimeout(this.timer); }
+  dispose() { clearTimeout(this.timer); clearInterval(this.ticker); }
 }

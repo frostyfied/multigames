@@ -29,6 +29,11 @@ export type PartyAction =
   | { action: 'move'; matchId: string; revision: number; move: unknown }
   | { action: 'cancel' | 'rematch'; matchId: string };
 export interface Receipt { type: 'receipt'; id: string; ok: boolean; error?: string }
+export interface MatchInput {
+  type: 'input';
+  matchId: string;
+  input: unknown;
+}
 
 export function displayName(value: unknown): string | null {
   if (typeof value !== 'string') return null;

@@ -1,0 +1,57 @@
+.foundry-cover, .foundry-table {
+  --iron: #122936;
+  --deep-iron: #0d1b26;
+  --line-iron: #37505a;
+  --cream: #f5eedc;
+  color: var(--cream);
+  background: var(--deep-iron);
+}
+.foundry-cover { overflow: hidden; aspect-ratio: 16 / 8.4; }
+.foundry-cover canvas { display: block; width: 100%; height: auto; }
+.foundry-table { border-color: #173344; }
+.room-layout:has(.foundry-table) { grid-template-columns: minmax(0, 1fr) minmax(180px, .32fr); }
+.foundry-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 17px; background: var(--iron); border-bottom: 1px solid var(--line-iron); gap: 10px; }
+.foundry-header h1 { font-size: clamp(1.3rem, 3vw, 2.2rem); }
+.foundry-header p { font: 650 .72rem/1.2 "IBM Plex Mono", Consolas, monospace; color: #b9ccd1; margin: 0 0 5px; }
+.foundry-header p span { color: #ffc27a; }
+.foundry-header .turn-clock { background: #0b2230; border: 1px solid #5a737b; color: #ffdb91; padding: 6px 11px; }
+.foundry-stage, .foundry-arena { position: relative; }
+.foundry-canvas { display: block; width: 100%; height: auto; outline: none; aspect-ratio: 16 / 9; background: #132a35; }
+.foundry-canvas:focus-visible { outline: 2px solid #71b2af; outline-offset: -2px; }
+.foundry-sound { position: absolute; right: 7px; top: 7px; min-height: 32px; padding: 3px 9px; background: #0b202b; color: #dce9df; border: 1px solid #4a6872; border-radius: 4px; font: 600 .71rem "IBM Plex Mono", Consolas, monospace; }
+.foundry-sound:hover { color: white; border-color: #b8cccc; }
+.arena-banner { position: absolute; left: 50%; top: clamp(15px, 12vw, 110px); transform: translateX(-50%); width: max-content; max-width: 76%; padding: 8px 14px; background: #0e2532f5; border: 1px solid #c28f54; border-radius: 4px; color: #ffdda6; font-size: clamp(.83rem, 2.1vw, 1.35rem); text-align: center; font-weight: 750; pointer-events: none; }
+.arena-belt { position: absolute; left: 9px; top: 9px; color: #d8bc96; font: 600 .66rem "IBM Plex Mono", Consolas, monospace; pointer-events: none; }
+.foundry-fighters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(102px, 48%), 1fr)); gap: 5px;
+  list-style: none; margin: 0; padding: 8px; background: #0e222e; border-block: 1px solid var(--line-iron);
+}
+.foundry-fighters li { min-width: 0; padding: 6px 7px; border-left: 3px solid var(--pilot); background: #1b3440; color: #f0e9da; }
+.foundry-fighters .eliminated { opacity: .62; }
+.slot-0 { --pilot: #54e4d6; }
+.slot-1 { --pilot: #ff9862; }
+.slot-2 { --pilot: #a6adff; }
+.slot-3 { --pilot: #ffd35c; }
+.slot-4 { --pilot: #f590ca; }
+.slot-5 { --pilot: #a6e472; }
+.pilot, .pilot-score { display: flex; gap: 4px; align-items: center; min-width: 0; }
+.pilot strong { font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.pilot i { flex: none; width: 6px; height: 6px; background: var(--pilot); }
+.pilot small { margin-left: auto; }
+.foundry-fighters small, .pilot-score span { font-size: .69rem; color: #c3d5d8; }
+.pilot-score { justify-content: space-between; flex-wrap: wrap; }
+.pilot-score b { font: 700 1rem/1.45 "IBM Plex Mono", Consolas, monospace; color: var(--pilot); }
+.foundry-keys { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 8px 12px; color: #c3d1d4; font-size: .73rem; align-items: center; justify-content: center; }
+.foundry-keys kbd { padding: 2px 4px; border: 1px solid #46626c; margin-right: 3px; border-radius: 3px; color: #fff2d3; white-space: nowrap; }
+.foundry-pads { display: none; }
+@media (max-width: 760px) {
+  .room-layout:has(.foundry-table) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (pointer: coarse), (max-width: 660px) {
+  .foundry-pads { display: flex; justify-content: center; gap: clamp(3px, 1.2vw, 8px); padding: 6px; background: #142b38; }
+  .foundry-pads button { flex: 1; min-width: 0; max-width: 102px; height: 49px; padding: 2px; display: grid; place-content: center; gap: 1px; border: 1px solid #567480; background: #244451; color: #f9e7c9; border-radius: 4px; font-size: .68rem; line-height: 1; user-select: none; touch-action: none; }
+  .foundry-pads button strong { font-size: 1.05rem; }
+  .foundry-pads button:nth-child(2) { margin-right: 4px; }
+  .foundry-pads button.held { background: #e6a862; color: #161f24; }
+  .foundry-pads button:disabled { opacity: .6; }
+}
